@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explainability | MedAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'medical-blue': '#1e40af',
+                        'medical-green': '#059669',
+                        'medical-gray': '#6b7280',
+                        'accent-orange': '#f97316'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .heatmap-overlay { 
+            background: linear-gradient(45deg, rgba(255,0,0,0.3) 0%, rgba(255,255,0,0.3) 50%, rgba(0,255,0,0.1) 100%);
+            mix-blend-mode: multiply;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/95 backdrop-blur-sm shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-medical-blue rounded-lg flex items-center justify-center">
+                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                        </svg>
+                    </div>
+                    <span class="text-xl font-bold text-gray-900">MedAI</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="index.html" class="text-gray-600 hover:text-medical-blue transition-colors">Home</a>
+                    <a href="upload.html" class="text-gray-600 hover:text-medical-blue transition-colors">Upload</a>
+                    <a href="how-it-works.html" class="text-gray-600 hover:text-medical-blue transition-colors">How It Works</a>
+                    <a href="explainability.html" class="text-medical-blue font-medium border-b-2 border-medical-blue pb-1">Explainability</a>
+                    <a href="about.html" class="text-gray-600 hover:text-medical-blue transition-colors">About</a>
+                    <a href="contact.html" class="text-gray-600 hover:text-medical-blue transition-colors">Contact</a>
+                </div>
+
+                <button class="md:hidden" id="mobile-menu-btn">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 bg-white border-t">
+                <a href="index.html" class="block px-3 py-2 text-gray-600 hover:text-medical-blue">Home</a>
+                <a href="upload.html" class="block px-3 py-2 text-gray-600 hover:text-medical-blue">Upload</a>
+                <a href="how-it-works.html" class="block px-3 py-2 text-gray-600 hover:text-medical-blue">How It Works</a>
+                <a href="explainability.html" class="block px-3 py-2 text-medical-blue font-medium">Explainability</a>
+                <a href="about.html" class="block px-3 py-2 text-gray-600 hover:text-medical-blue">About</a>
+                <a href="contact.html" class="block px-3 py-2 text-gray-600 hover:text-medical-blue">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-20 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center mb-16">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+                    AI Explainability
+                </h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    Understanding how our AI makes decisions through transparent, interpretable 
+                    machine learning techniques that build trust with healthcare professionals
+                </p>
+            </div>
+
+            <!-- Trust Banner -->
+            <div class="bg-gradient-to-r from-blue-600 to-medical-blue rounded-2xl p-8 text-center text-white mb-16">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-4">Building Trust Through Transparency</h2>
+                    <p class="text-lg text-blue-100 leading-relaxed">
+                        In medical AI, understanding the "why" behind predictions is just as important as accuracy. 
+                        Our explainable AI techniques provide clear insights into model decision-making processes.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Main Explainability Methods -->
+            <div class="grid lg:grid-cols-2 gap-12 mb-20">
+                <!-- Grad-CAM Section -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-8">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                </svg>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-900">Grad-CAM</h2>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">
+                            Gradient-weighted Class Activation Mapping
+                        </h3>
+                        
+                        <p class="text-gray-600 mb-6 leading-relaxed">
+                            Grad-CAM generates visual explanations by highlighting the regions in the input image 
+                            that are most important for the model's prediction. It uses gradients flowing into 
+                            the final convolutional layer to produce coarse localization maps.
+                        </p>
+
+                        <div class="space-y-4 mb-6">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                                <p class="text-gray-600"><strong>Visual Heatmaps:</strong> Red/yellow regions indicate areas of high importance</p>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                                <p class="text-gray-600"><strong>Class-specific:</strong> Different heatmaps for different diagnostic classes</p>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-red-500 rounded-full mt-2"></div>
+                                <p class="text-gray-600"><strong>Layer Insights:</strong> Shows which features the deep layers focus on</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Mock Grad-CAM Visualization -->
+                    <div class="bg-gray-100 p-6">
+                        <h4 class="font-semibold mb-4 text-center">Example: Melanoma Detection</h4>
+                        <div class="relative bg-gray-300 rounded-lg overflow-hidden mx-auto" style="width: 200px; height: 200px;">
+                            <div class="absolute inset-0 bg-gradient-to-br from-gray-400 to-gray-600 opacity-70"></div>
+                            <div class="absolute top-12 left-12 w-16 h-16 heatmap-overlay rounded-full"></div>
+                            <div class="absolute bottom-8 right-8 w-12 h-12 bg-red-400 opacity-60 rounded-full"></div>
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <span class="text-white text-sm font-medium bg-black bg-opacity-50 px-2 py-1 rounded">
+                                    Lesion Focus Areas
+                                </span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-4 text-center">
+                            Heatmap overlay showing regions contributing to melanoma classification
+                        </p>
+                    </div>
+                </div>
+
+                <!-- LIME Section -->
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="p-8">
+                        <div class="flex items-center space-x-3 mb-6">
+                            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
+                                <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a1 1 0 01-1-1V9a1 1 0 011-1h1a2 2 0 100-4H4a1 1 0 01-1-1V4a1 1 0 011-1h3a1 1 0 001-1v-1a2 2 0 012-2z"></path>
+                                </svg>
+                            </div>
+                            <h2 class="text-2xl font-bold text-gray-900">LIME</h2>
+                        </div>
+                        
+                        <h3 class="text-lg font-semibold text-gray-900 mb-3">
+                            Local Interpretable Model-Agnostic Explanations
+                        </h3>
+                        
+                        <p class="text-gray-600 mb-6 leading-relaxed">
+                            LIME explains individual predictions by learning interpretable models locally around 
+                            the prediction. It perturbs the input image and observes how predictions change to 
+                            identify influential features.
+                        </p>
+
+                        <div class="space-y-4 mb-6">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                                <p class="text-gray-600"><strong>Local Explanations:</strong> Explains individual predictions, not global model behavior</p>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                                <p class="text-gray-600"><strong>Feature Importance:</strong> Quantifies how much each image region contributes</p>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-2 h-2 bg-green-500 rounded-full mt-2"></div>
+                                <p class="text-gray-600"><strong>Model Agnostic:</strong> Works with any machine learning model architecture</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Mock LIME Visualization -->
+                    <div class="bg-gray-100 p-6">
+                        <h4 class="font-semibold mb-4 text-center">Example: Feature Importance</h4>
+                        <div class="space-y-3">
+                            <div class="flex items-center space-x-3">
+                                <div class="w-4 h-4 bg-green-500 rounded"></div>
+                                <span class="text-sm text-gray-600 flex-1">Lesion border irregularity</span>
+                                <span class="text-sm font-medium text-green-600">+0.34</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-4 h-4 bg-green-400 rounded"></div>
+                                <span class="text-sm text-gray-600 flex-1">Color variation patterns</span>
+                                <span class="text-sm font-medium text-green-600">+0.28</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-4 h-4 bg-red-400 rounded"></div>
+                                <span class="text-sm text-gray-600 flex-1">Symmetric features</span>
+                                <span class="text-sm font-medium text-red-600">-0.15</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="w-4 h-4 bg-green-300 rounded"></div>
+                                <span class="text-sm text-gray-600 flex-1">Texture heterogeneity</span>
+                                <span class="text-sm font-medium text-green-600">+0.12</span>
+                            </div>
+                        </div>
+                        <p class="text-sm text-gray-600 mt-4 text-center">
+                            Feature contributions to malignant classification
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Benefits for Healthcare -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 lg:p-12 mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">
+                    Why Explainability Matters in Healthcare
+                </h2>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-medical-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-3">Building Trust</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Healthcare professionals can understand and validate AI decisions, 
+                            increasing confidence in diagnostic recommendations
+                        </p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-medical-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-3">Clinical Validation</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Visual explanations allow clinicians to verify that the AI is focusing 
+                            on clinically relevant features and anatomical regions
+                        </p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.746 0 3.332.477 4.5 1.253v13C19.832 18.477 18.246 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-3">Educational Value</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Explanations provide learning opportunities for medical students and 
+                            junior practitioners to understand diagnostic patterns
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Interactive Demo Section -->
+            <div class="bg-gradient-to-br from-gray-50 to-blue-50 rounded-2xl p-8 lg:p-12 mb-16">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-900 mb-4">Interactive Explanation Demo</h2>
+                    <p class="text-lg text-gray-600">
+                        See how our explainability features work in practice
+                    </p>
+                </div>
+                
+                <div class="max-w-4xl mx-auto">
+                    <div class="bg-white rounded-xl shadow-lg p-6">
+                        <div class="grid md:grid-cols-2 gap-8 items-center">
+                            <div>
+                                <h3 class="text-xl font-semibold mb-4">Sample Diagnosis: Melanoma</h3>
+                                <div class="space-y-3 mb-6">
+                                    <div class="flex items-center justify-between">
+                                        <span>Confidence Score</span>
+                                        <span class="font-bold text-red-600">87.3%</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span>Primary Features</span>
+                                        <span class="text-sm text-gray-600">Asymmetry, Color</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span>Risk Level</span>
+                                        <span class="px-2 py-1 bg-red-100 text-red-800 rounded text-sm">High</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex space-x-2">
+                                    <button class="px-4 py-2 bg-medical-blue text-white rounded-lg text-sm hover:bg-blue-800 transition-colors" onclick="toggleExplanation('gradcam')">
+                                        Show Grad-CAM
+                                    </button>
+                                    <button class="px-4 py-2 bg-medical-green text-white rounded-lg text-sm hover:bg-green-800 transition-colors" onclick="toggleExplanation('lime')">
+                                        Show LIME
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="text-center">
+                                <div class="relative bg-gray-200 rounded-lg mx-auto" style="width: 250px; height: 250px;">
+                                    <div class="absolute inset-0 bg-gradient-to-br from-gray-300 to-gray-500 rounded-lg"></div>
+                                    <div id="gradcam-overlay" class="absolute inset-0 rounded-lg transition-opacity duration-300" style="background: radial-gradient(circle at 60% 40%, rgba(255,0,0,0.6) 20%, rgba(255,255,0,0.4) 40%, transparent 60%); opacity: 0;"></div>
+                                    <div class="absolute inset-0 flex items-center justify-center">
+                                        <span class="text-white text-sm font-medium bg-black bg-opacity-50 px-3 py-1 rounded">
+                                            Sample Lesion
+                                        </span>
+                                    </div>
+                                </div>
+                                <p class="text-sm text-gray-600 mt-3" id="explanation-text">
+                                    Click buttons above to see explanations
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Technical Implementation -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 lg:p-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Technical Implementation</h2>
+                
+                <div class="grid lg:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Integration Process</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-medical-blue rounded-full flex items-center justify-center mt-1">
+                                    <span class="text-white text-xs font-bold">1</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Model Training</h4>
+                                    <p class="text-gray-600 text-sm">Models trained with explanation-friendly architectures</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-medical-blue rounded-full flex items-center justify-center mt-1">
+                                    <span class="text-white text-xs font-bold">2</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Runtime Generation</h4>
+                                    <p class="text-gray-600 text-sm">Explanations generated on-demand during inference</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3">
+                                <div class="w-6 h-6 bg-medical-blue rounded-full flex items-center justify-center mt-1">
+                                    <span class="text-white text-xs font-bold">3</span>
+                                </div>
+                                <div>
+                                    <h4 class="font-semibold text-gray-900">Visualization</h4>
+                                    <p class="text-gray-600 text-sm">Real-time rendering of heatmaps and importance scores</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-4">Performance Metrics</h3>
+                        <div class="space-y-4">
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-gray-600">Explanation Generation</span>
+                                    <span class="font-semibold text-medical-blue">&lt; 500ms</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-medical-blue h-2 rounded-full" style="width: 95%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-gray-600">Clinical Relevance</span>
+                                    <span class="font-semibold text-medical-green">92%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-medical-green h-2 rounded-full" style="width: 92%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 p-4 rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <span class="text-gray-600">User Satisfaction</span>
+                                    <span class="font-semibold text-accent-orange">89%</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2">
+                                    <div class="bg-accent-orange h-2 rounded-full" style="width: 89%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="chatbot.js"></script>
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Interactive explanation demo
+        function toggleExplanation(type) {
+            const gradcamOverlay = document.getElementById('gradcam-overlay');
+            const explanationText = document.getElementById('explanation-text');
+            
+            if (type === 'gradcam') {
+                gradcamOverlay.style.opacity = gradcamOverlay.style.opacity === '1' ? '0' : '1';
+                explanationText.textContent = gradcamOverlay.style.opacity === '1' 
+                    ? 'Grad-CAM heatmap shows regions of high importance (red/yellow areas)'
+                    : 'Click buttons above to see explanations';
+            } else if (type === 'lime') {
+                // For LIME, we'll just update the text since it's more about feature importance
+                explanationText.textContent = explanationText.textContent.includes('LIME')
+                    ? 'Click buttons above to see explanations'
+                    : 'LIME analysis: Border irregularity (+0.34), Color variation (+0.28), Asymmetry (+0.19)';
+                gradcamOverlay.style.opacity = '0';
+            }
+        }
+    </script>
+</body>
+</html>

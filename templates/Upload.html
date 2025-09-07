@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload & Analyze | SkinSafe AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Add PDF generation library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'medical-blue': '#1e40af',
+                        'medical-green': '#059669',
+                        'medical-gray': '#6b7280',
+                        'accent-orange': '#f97316'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            padding-top: 4rem; /* Add padding to body to account for fixed navbar */
+        }
+
+        .upload-area.drag-over {
+            border-color: #1e40af;
+            background-color: #eff6ff;
+        }
+
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+
+        .segmination_section {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-evenly;
+            align-items: center;
+            gap: 20px;
+            padding: 0px 20px;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .segmination_section figure {
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .segmination_section figcaption {
+            margin-top: 10px;
+        }
+
+        .segmination_section img {
+            width: 100%;
+            height: 100%;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.57);
+        }
+
+        @media (max-width: 768px) {
+            .segmination_section {
+                flex-direction: column;
+            }
+        }
+
+        .loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .prose ul {
+            list-style-type: disc;
+            padding-left: 1.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .prose ol {
+            list-style-type: decimal;
+            padding-left: 1.5rem;
+            margin-top: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .prose a {
+            color: #3b82f6;
+            text-decoration: underline;
+            font-weight: 500;
+        }
+
+        .prose a:hover {
+            color: #2563eb;
+        }
+
+        .section-card {
+            transition: all 0.3s ease;
+        }
+
+        .section-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Action Buttons Styles */
+        .action-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+        
+        .action-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            border: none;
+            outline: none;
+        }
+        
+        .download-btn {
+            background-color: #f3f4f6;
+            color: #374151;
+        }
+        
+        .download-btn:hover {
+            background-color: #e5e7eb;
+        }
+        
+        .share-btn {
+            background-color: #1e40af;
+            color: white;
+        }
+        
+        .share-btn:hover {
+            background-color: #1e3a8a;
+        }
+
+        /* PDF specific styles */
+        @media print {
+            body * {
+                visibility: hidden;
+                padding-top: 0;
+                margin-top: 0;
+                position: static;
+                height: auto;
+                overflow: visible;
+                display: block;
+                transform: none;
+                transition: none;
+                animation: none;
+                box-shadow: none;
+                text-shadow: none;
+                filter: none;
+                backface-visibility: visible;
+                perspective: none;
+                transform-style: flat;
+                clip: auto;
+                opacity: 1;
+                page-break-after: auto;
+                page-break-before: auto;
+                page-break-inside: avoid;
+                orphans: 2;
+                widows: 2;
+            }
+            #results-section, #results-section * {
+                visibility: visible;
+            }
+            #results-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+            }
+            nav {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Sticky Navigation Bar -->
+    <nav class="fixed top-0 left-0 right-0 bg-white/95 backdrop-blur-sm shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center">
+                        <img src="../static/images/logo3.png" alt="SkinSafe AI Logo"
+                            class="w-full h-full object-contain">
+                    </div>
+                    <span class="text-2xl font-bold text-gradient">SkinSafe AI</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{{ url_for('index') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Home</a>
+                    <a href="{{ url_for('Upload') }}"
+                        class="text-medical-blue font-semibold border-b-2 border-medical-blue pb-1">Upload</a>
+                    <a href="{{ url_for('Resnet50_model_card') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Models Results</a>
+    
+                    <a href="{{ url_for('about') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">About</a>
+                    <a href="{{ url_for('contact') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Contact</a>
+                </div>
+
+                <button class="md:hidden" id="mobile-menu-btn">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 bg-white border-t">
+                    <a href="{{ url_for('index') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Home</a>
+                    <a href="{{ url_for('Upload') }}"
+                        class="text-medical-blue font-semibold border-b-2 border-medical-blue pb-1">Upload</a>
+                    <a href="{{ url_for('Resnet50_model_card') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Models Results</a>
+    
+                    <a href="{{ url_for('about') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">About</a>
+                    <a href="{{ url_for('contact') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-16 pb-12">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-12">
+                <h1 class="text-4xl font-bold text-gray-900 mb-4">
+                    Upload & Analyze
+                </h1>
+                <p class="text-lg text-gray-600 max-w-2xl mx-auto">
+                    Upload a dermoscopic image to receive AI-powered analysis and diagnostic insights
+                </p>
+            </div>
+
+            <!-- Upload Form -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-12">
+                <div>
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-6">Upload Image</h2>
+
+                    <form action="/upload_and_predict" method="POST" enctype="multipart/form-data" class="text-center"
+                        id="analysis-form">
+                        <div class="upload-area border-2 border-dashed border-gray-300 rounded-xl p-8 text-center cursor-pointer hover:border-medical-blue transition-all mb-6"
+                            id="upload-area">
+                            <input type="file" id="file-input" name="file" accept="image/*" class="hidden" required>
+                            <div id="upload-placeholder">
+                                <svg class="w-16 h-16 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                                    </path>
+                                </svg>
+                                <p class="text-lg font-medium text-gray-900 mb-2">Click to upload or drag & drop</p>
+                                <p class="text-gray-500">PNG, JPG, JPEG up to 10MB</p>
+                            </div>
+
+                            <div id="image-preview" class="hidden">
+                                <img id="preview-img" class="max-w-full max-h-64 mx-auto rounded-lg mb-4" alt="Preview">
+                                <p class="text-sm text-gray-600 mb-4" id="file-name"></p>
+                                <button type="button" class="text-red-600 hover:text-red-800 text-sm font-medium"
+                                    onclick="clearUpload()">Remove Image</button>
+                            </div>
+                        </div>
+
+                        <button type="submit" id="analyze-btn"
+                            class="w-full bg-medical-blue text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            disabled>
+                            Analyze Image
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Loading Indicator (hidden by default) -->
+            <div id="loading-indicator" class="hidden bg-white rounded-2xl shadow-lg p-8 mb-8 text-center">
+                <div class="flex flex-col items-center justify-center py-12">
+                    <div
+                        class="w-16 h-16 border-4 border-medical-blue border-t-transparent rounded-full loading-spinner mb-6">
+                    </div>
+                    <h2 class="text-2xl font-semibold text-gray-900 mb-2">Analyzing Image</h2>
+                    <p class="text-gray-600 max-w-md">Our AI model is processing your image. This may take a few
+                        moments...</p>
+                    <div class="w-full bg-gray-200 rounded-full h-2.5 mt-6 max-w-md">
+                        <div class="bg-medical-blue h-2.5 rounded-full animate-pulse" style="width: 45%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section - Only shown after analysis -->
+            {% if image and predicted_label %}
+            <div class="bg-white rounded-2xl shadow-lg p-8 mb-8" id="results-section">
+                <h2 class="text-2xl font-semibold text-gray-900 mb-6">Analysis Results</h2>
+
+                <!-- Image Segmentation Results -->
+                <div class="segmination_section">
+                    <figure>
+                        <img src="{{ original }}" alt="Original Image"
+                            class="mt-4 max-w-full h-auto rounded-lg shadow-lg">
+                        <figcaption>Original Image</figcaption>
+                    </figure>
+
+                    <figure class="mask">
+                        <img src="{{ mask }}" alt="Segmented Mask" class="mt-4 max-w-full h-auto rounded-lg shadow-lg">
+                        <figcaption>Segmented Mask</figcaption>
+                    </figure>
+
+                    <figure>
+                        <img src="{{ blended }}" alt="Overlay Image"
+                            class="mt-4 max-w-full h-auto rounded-lg shadow-lg">
+                        <figcaption>Detected Area</figcaption>
+                    </figure>
+                </div>
+
+                <!-- Prediction Result -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-3">Diagnosis Prediction</h3>
+                    <div class="flex items-center justify-between">
+                        <span class="text-2xl font-bold">{{ predicted_label }}</span>
+                        <span class="px-3 py-1 rounded-full text-sm font-medium bg-green-100 text-green-800">
+                            Confidence: {{ confidence }}%
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Risk Assessment -->
+                <div class="bg-gray-50 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-gray-900 mb-3">Risk Assessment</h3>
+                    <div class="space-y-4">
+                        {% for condition in risk_assessment %}
+                        <div>
+                            <div class="flex justify-between items-center mb-1">
+                                <span class="text-gray-700">{{ condition.condition }}</span>
+                                <span class="text-sm font-medium text-{{ condition.color }}-600">{{ condition.percentage }}% ({{ condition.risk_level }})</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5">
+                                <div class="bg-{{ condition.color }}-500 h-2.5 rounded-full" 
+                                     style="width: {{ condition.percentage }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="bg-blue-50 border border-blue-200 rounded-lg p-6 mb-6">
+                    <h3 class="text-lg font-semibold text-blue-900 mb-3">Recommendations</h3>
+                    <ul class="space-y-2 text-blue-800">
+                        <li class="flex items-start space-x-2">
+                            <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Continue regular skin monitoring</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Consult dermatologist if changes occur</span>
+                        </li>
+                        <li class="flex items-start space-x-2">
+                            <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                            <span>Apply broad-spectrum sunscreen daily</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Gemini AI Information -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden mb-6">
+                    <div class="p-6">
+                        <h2 class="text-2xl font-bold text-gray-800 mb-6 pb-2 border-b border-gray-200">
+                            Detailed Information about <span class="text-medical-blue">{{ predicted_label }}</span>
+                        </h2>
+
+                        {% if result %}
+                        <div class="space-y-6">
+                            <!-- Condition Description -->
+                            <div class="bg-blue-50/50 rounded-lg p-5 border border-blue-100 section-card">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 h-6 w-6 text-blue-500 mr-3 mt-0.5">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-blue-800 mb-2">Condition Description</h3>
+                                        <div class="prose prose-blue max-w-none text-gray-700">
+                                            {{ result.description|safe }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Symptoms -->
+                            <div class="bg-amber-50/50 rounded-lg p-5 border border-amber-100 section-card">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 h-6 w-6 text-amber-500 mr-3 mt-0.5">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-amber-800 mb-2">Symptoms</h3>
+                                        <div class="prose prose-amber max-w-none text-gray-700">
+                                            {{ result.symptoms|safe }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Treatments -->
+                            <div class="bg-green-50/50 rounded-lg p-5 border border-green-100 section-card">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 h-6 w-6 text-green-500 mr-3 mt-0.5">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-green-800 mb-2">Treatments</h3>
+                                        <div class="prose prose-green max-w-none text-gray-700">
+                                            {{ result.treatments|safe }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Specialist References -->
+                            <div class="bg-purple-50/50 rounded-lg p-5 border border-purple-100 section-card">
+                                <div class="flex items-start">
+                                    <div class="flex-shrink-0 h-6 w-6 text-purple-500 mr-3 mt-0.5">
+                                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <h3 class="text-lg font-semibold text-purple-800 mb-2">Specialist References</h3>
+                                        <div class="prose prose-purple max-w-none text-gray-700">
+                                            {{ result.references|safe }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="text-center py-8">
+                            <svg class="w-12 h-12 text-gray-400 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                            </svg>
+                            <p class="text-gray-500">No additional information available for this condition</p>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button id="downloadReport" class="action-btn download-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Download Report
+                    </button>
+                    
+                    <button id="shareResults" class="action-btn share-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+                        </svg>
+                        Share Results
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Global Disclaimer -->
+            <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+                <div class="flex items-start space-x-3">
+                    <svg class="w-6 h-6 text-yellow-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd"
+                            d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                            clip-rule="evenodd"></path>
+                    </svg>
+                    <div>
+                        <h3 class="text-lg font-semibold text-yellow-800 mb-2">Medical Disclaimer</h3>
+                        <p class="text-yellow-700">
+                            This AI system is designed to assist healthcare professionals and should not replace
+                            professional medical diagnosis.
+                            Always consult with a qualified dermatologist or healthcare provider for proper medical
+                            evaluation and treatment decisions.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // File upload functionality
+        const uploadArea = document.getElementById('upload-area');
+        const fileInput = document.getElementById('file-input');
+        const analyzeBtn = document.getElementById('analyze-btn');
+        const uploadPlaceholder = document.getElementById('upload-placeholder');
+        const imagePreview = document.getElementById('image-preview');
+        const previewImg = document.getElementById('preview-img');
+        const fileName = document.getElementById('file-name');
+        const analysisForm = document.getElementById('analysis-form');
+        const loadingIndicator = document.getElementById('loading-indicator');
+        const resultsSection = document.getElementById('results-section');
+
+        // Click to upload
+        uploadArea.addEventListener('click', () => {
+            fileInput.click();
+        });
+
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImg.src = e.target.result;
+                    fileName.textContent = file.name;
+                    uploadPlaceholder.classList.add('hidden');
+                    imagePreview.classList.remove('hidden');
+                    analyzeBtn.disabled = false;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function clearUpload() {
+            uploadPlaceholder.classList.remove('hidden');
+            imagePreview.classList.add('hidden');
+            fileInput.value = '';
+            analyzeBtn.disabled = true;
+        }
+
+        // Form submission handler
+        analysisForm.addEventListener('submit', function (e) {
+            // Show loading indicator
+            loadingIndicator.classList.remove('hidden');
+
+            // Scroll to loading indicator
+            loadingIndicator.scrollIntoView({ behavior: 'smooth' });
+
+            // If there was a previous results section (from a previous submission), hide it
+            if (resultsSection) {
+                resultsSection.classList.add('hidden');
+            }
+
+            // Disable the analyze button to prevent multiple submissions
+            analyzeBtn.disabled = true;
+            analyzeBtn.innerHTML = `
+                <span class="flex items-center justify-center">
+                    <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Processing...
+                </span>
+            `;
+        });
+
+        // Download Report Functionality
+        document.getElementById('downloadReport').addEventListener('click', function() {
+            // Show loading indicator for PDF generation
+            const originalText = this.innerHTML;
+            this.innerHTML = `
+                <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-gray-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Generating PDF...
+            `;
+            
+            // Element to capture as PDF
+            const element = document.getElementById('results-section');
+            
+            // Options for PDF generation
+            const opt = {
+                margin: 10,
+                filename: 'Medical_Report_{{ predicted_label }}.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { 
+                    scale: 2,
+                    logging: true,
+                    useCORS: true,
+                    allowTaint: true,
+                    scrollX: 0,
+                    scrollY: 0
+                },
+                jsPDF: { 
+                    unit: 'mm', 
+                    format: 'a4', 
+                    orientation: 'portrait',
+                    hotfixes: ["px_scaling"]
+                }
+            };
+
+            // Generate PDF
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restore button text
+                this.innerHTML = originalText;
+            });
+        });
+
+        // Share Results Functionality
+        document.getElementById('shareResults').addEventListener('click', async function() {
+            try {
+                // Check if Web Share API is supported
+                if (navigator.share) {
+                    // Prepare share data
+                    const shareData = {
+                        title: 'My Medical Analysis Results',
+                        text: `AI analysis of my skin condition: {{ predicted_label }} with {{ confidence }}% confidence.`,
+                        url: window.location.href
+                    };
+
+                    // Try to share
+                    await navigator.share(shareData);
+                } else {
+                    // Fallback for browsers without Web Share API
+                    const dummy = document.createElement('input');
+                    document.body.appendChild(dummy);
+                    dummy.value = window.location.href;
+                    dummy.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(dummy);
+                    
+                    // Show feedback
+                    const originalText = this.textContent;
+                    this.textContent = 'Link Copied!';
+                    setTimeout(() => {
+                        this.textContent = originalText;
+                    }, 2000);
+                }
+            } catch (err) {
+                console.error('Error sharing:', err);
+                const originalText = this.textContent;
+                this.textContent = 'Error Sharing';
+                setTimeout(() => {
+                    this.textContent = originalText;
+                }, 2000);
+            }
+        });
+
+        // Fallback for browsers without Web Share API
+        if (!navigator.share) {
+            document.getElementById('shareResults').innerHTML = `
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+                Copy Results Link
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About | MedAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'medical-blue': '#1e40af',
+                        'medical-green': '#059669',
+                        'medical-gray': '#6b7280',
+                        'accent-orange': '#f97316'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .timeline-item { position: relative; }
+        .timeline-item:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            left: 1rem;
+            top: 2.5rem;
+            width: 2px;
+            height: calc(100% - 1rem);
+            background-color: #e5e7eb;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/95 backdrop-blur-sm shadow-sm z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center">
+                        <img src="../static/images/logo3.png" alt="SkinSafe AI Logo"
+                            class="w-full h-full object-contain">
+                    </div>
+                    <span class="text-2xl font-bold text-gradient">SkinSafe AI</span>
+                </div>
+                
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{{ url_for('index') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Home</a>
+                    <a href="{{ url_for('Upload') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Upload</a>
+                    <a href="{{ url_for('Resnet50_model_card') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Models Results</a>
+    
+                    <a href="{{ url_for('about') }}"
+                        class="text-medical-blue font-semibold border-b-2 border-medical-blue pb-1">About</a>
+                    <a href="{{ url_for('contact') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Contact</a>
+                </div>
+
+                <button class="md:hidden" id="mobile-menu-btn">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 bg-white border-t">
+                    <a href="{{ url_for('index') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Home</a>
+                    <a href="{{ url_for('Upload') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Upload</a>
+                    <a href="{{ url_for('Resnet50_model_card') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Models Results</a>
+    
+                    <a href="{{ url_for('about') }}"
+                        class="text-medical-blue font-semibold border-b-2 border-medical-blue pb-1">About</a>
+                    <a href="{{ url_for('contact') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="pt-20 pb-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <!-- Header -->
+            <div class="text-center mb-16">
+                <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+                    About SkinSafe AI
+                </h1>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    Pioneering the future of medical diagnosis through artificial intelligence, 
+                    making advanced healthcare technology accessible to practitioners worldwide
+                </p>
+            </div>
+
+            <!-- Mission Statement -->
+            <div class="bg-gradient-to-r from-medical-blue to-blue-600 rounded-2xl p-8 lg:p-12 text-white mb-16">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h2 class="text-3xl font-bold mb-6">Our Mission</h2>
+                    <p class="text-xl text-blue-100 leading-relaxed mb-8">
+                        To revolutionize skin cancer detection through cutting-edge AI technology, 
+                        empowering healthcare professionals with accurate, interpretable, and accessible 
+                        diagnostic tools that improve patient outcomes and save lives.
+                    </p>
+                    <div class="grid md:grid-cols-3 gap-8 mt-12">
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-blue-200 mb-2">95%+</div>
+                            <div class="text-blue-100">Diagnostic Accuracy</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-blue-200 mb-2">50K+</div>
+                            <div class="text-blue-100">Images Analyzed</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-blue-200 mb-2">15+</div>
+                            <div class="text-blue-100">Partner Clinics</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Motivation Section -->
+            <div class="grid lg:grid-cols-2 gap-12 mb-20">
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6">The Challenge</h2>
+                    <div class="space-y-6">
+                        <div class="bg-red-50 border border-red-200 rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-red-900 mb-3">Manual Diagnosis Limitations</h3>
+                            <ul class="space-y-2 text-red-800">
+                                <li class="flex items-start space-x-2">
+                                    <svg class="w-5 h-5 text-red-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span>Inconsistent diagnostic accuracy between practitioners</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <svg class="w-5 h-5 text-red-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span>Time-intensive screening processes</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <svg class="w-5 h-5 text-red-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span>Limited access to dermatology specialists globally</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <svg class="w-5 h-5 text-red-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span>Subjective interpretation variability</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-yellow-900 mb-3">Critical Statistics</h3>
+                            <div class="grid grid-cols-2 gap-4 text-center">
+                                <div>
+                                    <div class="text-2xl font-bold text-yellow-800">3.2M</div>
+                                    <div class="text-sm text-yellow-700">New cases annually</div>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-bold text-yellow-800">132K</div>
+                                    <div class="text-sm text-yellow-700">Deaths per year</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <h2 class="text-3xl font-bold text-gray-900 mb-6">Our Solution</h2>
+                    <div class="space-y-6">
+                        <div class="bg-green-50 border border-green-200 rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-green-900 mb-3">AI-Powered Automation</h3>
+                            <ul class="space-y-2 text-green-800">
+                                <li class="flex items-start space-x-2">
+                                    <svg class="w-5 h-5 text-green-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span>Consistent 95%+ diagnostic accuracy</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <svg class="w-5 h-5 text-green-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span>Sub-second analysis and reporting</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <svg class="w-5 h-5 text-green-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span>24/7 availability worldwide</span>
+                                </li>
+                                <li class="flex items-start space-x-2">
+                                    <svg class="w-5 h-5 text-green-600 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"></path>
+                                    </svg>
+                                    <span>Transparent, explainable predictions</span>
+                                </li>
+                            </ul>
+                        </div>
+                        
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-blue-900 mb-3">Early Detection Impact</h3>
+                            <div class="grid grid-cols-2 gap-4 text-center">
+                                <div>
+                                    <div class="text-2xl font-bold text-blue-800">99%</div>
+                                    <div class="text-sm text-blue-700">5-year survival rate</div>
+                                </div>
+                                <div>
+                                    <div class="text-2xl font-bold text-blue-800">80%</div>
+                                    <div class="text-sm text-blue-700">Cost reduction</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Objectives -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 lg:p-12 mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Project Objectives</h2>
+                
+                <div class="grid md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-medical-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-3">Deep Learning Models</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Develop state-of-the-art convolutional neural networks optimized for 
+                            dermoscopic image analysis with clinical-grade accuracy
+                        </p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-medical-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-3">User Interface</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Create intuitive, accessible interfaces for image upload, analysis, 
+                            and result interpretation suitable for clinical environments
+                        </p>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-orange-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <svg class="w-8 h-8 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                            </svg>
+                        </div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-3">Trust & Transparency</h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            Implement explainable AI techniques to build trust and enable clinical 
+                            validation of AI-generated diagnostic recommendations
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tools & Datasets -->
+            <div class="bg-gray-50 rounded-2xl p-8 lg:p-12 mb-16">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Tools & Datasets</h2>
+                
+                <div class="grid lg:grid-cols-2 gap-12">
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-6">Datasets</h3>
+                        <div class="space-y-4">
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-medical-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                        </svg>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-900">HAM10000</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">10,015 dermatoscopic images across 7 diagnostic categories</p>
+                            </div>
+                            
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-10 h-10 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-medical-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                                        </svg>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-900">ISIC Archive</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">International Skin Imaging Collaboration melanoma image database</p>
+                            </div>
+                            
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-accent-orange" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path>
+                                        </svg>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-900">Clinical Partners</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">Proprietary datasets from 15+ medical centers worldwide</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3 class="text-xl font-semibold text-gray-900 mb-6">Technologies</h3>
+                        <div class="space-y-4">
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                                        </svg>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-900">Transfer Learning</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">Pre-trained models fine-tuned on medical imaging data</p>
+                            </div>
+                            
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-10 h-10 bg-indigo-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                                        </svg>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-900">EfficientNet</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">Compound scaling for optimal model efficiency and accuracy</p>
+                            </div>
+                            
+                            <div class="bg-white p-6 rounded-lg shadow-sm">
+                                <div class="flex items-center space-x-3 mb-3">
+                                    <div class="w-10 h-10 bg-teal-100 rounded-lg flex items-center justify-center">
+                                        <svg class="w-5 h-5 text-teal-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path>
+                                        </svg>
+                                    </div>
+                                    <h4 class="font-semibold text-gray-900">Explainable AI</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">Grad-CAM and LIME for transparent model interpretability</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Development Timeline -->
+            <div class="bg-white rounded-2xl shadow-lg p-8 lg:p-12">
+                <h2 class="text-3xl font-bold text-gray-900 mb-8 text-center">Development Timeline</h2>
+                
+                <div class="max-w-4xl mx-auto">
+                    <div class="space-y-8">
+                        <div class="timeline-item flex items-start space-x-4">
+                            <div class="w-8 h-8 bg-medical-blue rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-sm font-bold">1</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2">Research & Data Collection</h3>
+                                <p class="text-gray-600 mb-2">Comprehensive literature review and dataset curation from multiple clinical sources</p>
+                                <span class="text-sm text-medical-blue font-medium">Phase 1 - Completed</span>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item flex items-start space-x-4">
+                            <div class="w-8 h-8 bg-medical-green rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-sm font-bold">2</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2">Model Development</h3>
+                                <p class="text-gray-600 mb-2">CNN architecture design, training, and optimization with transfer learning techniques</p>
+                                <span class="text-sm text-medical-green font-medium">Phase 2 - Completed</span>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item flex items-start space-x-4">
+                            <div class="w-8 h-8 bg-accent-orange rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-white text-sm font-bold">3</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2">Interface Design</h3>
+                                <p class="text-gray-600 mb-2">User experience design and web application development for clinical deployment</p>
+                                <span class="text-sm text-accent-orange font-medium">Phase 3 - Completed</span>
+                            </div>
+                        </div>
+                        
+                        <div class="timeline-item flex items-start space-x-4">
+                            <div class="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
+                                <span class="text-gray-600 text-sm font-bold">4</span>
+                            </div>
+                            <div class="flex-1">
+                                <h3 class="text-lg font-semibold text-gray-900 mb-2">Clinical Validation</h3>
+                                <p class="text-gray-600 mb-2">Real-world testing with healthcare professionals and regulatory compliance</p>
+                                <span class="text-sm text-gray-500 font-medium">Phase 4 - Completed</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="chatbot.js"></script>
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Powered Skin Cancer Detection | MedAI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'medical-blue': '#1e40af',
+                        'medical-green': '#059669',
+                        'medical-gray': '#6b7280',
+                        'accent-orange': '#f97316'
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 3s ease-in-out infinite',
+                        'fade-in': 'fadeIn 0.8s ease-out',
+                        'slide-up': 'slideUp 0.8s ease-out'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' }
+                        },
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' }
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(30px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #1e40af 0%, #3b82f6 50%, #60a5fa 100%);
+        }
+
+        element.style {
+            background: #000e5c;
+        }
+
+        .hero-pattern {
+            background-image:
+                radial-gradient(circle at 25% 25%, rgba(255, 255, 255, 0.1) 2px, transparent 2px),
+                radial-gradient(circle at 75% 75%, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+            background-size: 60px 60px, 40px 40px;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+
+        .card-hover:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #1e40af, #3b82f6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+    </style>
+</head>
+
+<body class="bg-gray-50 overflow-x-hidden">
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-white/95 backdrop-blur-sm shadow-sm z-50 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 rounded-xl overflow-hidden flex items-center justify-center">
+                        <img src="../static/images/logo3.png" alt="SkinSafe AI Logo"
+                            class="w-full h-full object-contain">
+                    </div>
+                    <span class="text-2xl font-bold text-gradient">SkinSafe AI</span>
+                </div>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="{{ url_for('index') }}"
+                        class="text-medical-blue font-semibold border-b-2 border-medical-blue pb-1">Home</a>
+                    <a href="{{ url_for('Upload') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Upload</a>
+                    <a href="{{ url_for('Resnet50_model_card') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Models Results</a>
+    
+                    <a href="{{ url_for('about') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">About</a>
+                    <a href="{{ url_for('contact') }}"
+                        class="text-gray-600 hover:text-medical-blue transition-colors duration-200">Contact</a>
+                </div>
+
+                <button class="md:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors" id="mobile-menu-btn">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div class="md:hidden hidden" id="mobile-menu">
+            <div class="px-2 pt-2 pb-3 space-y-1 bg-white border-t shadow-lg">
+                <a href="index.html" class="block px-3 py-2 text-medical-blue font-semibold">Home</a>
+                <a href="{{ url_for('Upload') }}"
+                    class="block px-3 py-2 text-gray-600 hover:text-medical-blue">Upload</a>
+                <a href="how-it-works.html" class="block px-3 py-2 text-gray-600 hover:text-medical-blue">How It
+                    Works</a>
+                <a href="explainability.html"
+                    class="block px-3 py-2 text-gray-600 hover:text-medical-blue">Explainability</a>
+                <a href="about.html" class="block px-3 py-2 text-gray-600 hover:text-medical-blue">About</a>
+                <a href="contact.html" class="block px-3 py-2 text-gray-600 hover:text-medical-blue">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-pattern pt-16 pb-24 lg:pb-32 relative overflow-hidden" style="background: #000e5c;">
+        <!-- Floating Elements -->
+        <div class="absolute top-20 left-10 w-20 h-20 bg-white/10 rounded-full animate-float"></div>
+        <div class="absolute top-40 right-20 w-16 h-16 bg-white/5 rounded-full animate-float"
+            style="animation-delay: 2s;"></div>
+        <div class="absolute bottom-20 left-1/4 w-12 h-12 bg-white/10 rounded-full animate-float"
+            style="animation-delay: 4s;"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 relative">
+            <div class="text-center animate-fade-in">
+                <div class="mb-8">
+                    <span
+                        class="inline-flex items-center px-4 py-2 rounded-full text-sm font-medium bg-white/20 text-white backdrop-blur-sm border border-white/30">
+                        <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                        Powered by Advanced AI
+                    </span>
+                </div>
+
+                <h1 class="text-5xl md:text-7xl font-bold text-white mb-8 leading-tight">
+                    Revolutionary<br>
+                    <span class="text-blue-200">Skin Cancer</span><br>
+                    <span class="text-blue-100">Detection</span>
+                </h1>
+
+                <p class="text-xl md:text-2xl text-blue-100 mb-12 max-w-4xl mx-auto leading-relaxed">
+                    Harness the power of artificial intelligence to detect skin cancer with
+                    <span class="font-semibold text-white">95%+ accuracy</span>.
+                    Empowering healthcare professionals with instant, reliable diagnostic insights.
+                </p>
+
+                <div class="flex flex-col sm:flex-row gap-6 justify-center items-center mb-16">
+                    <a href="#demo-section"
+                        class="group bg-white text-medical-blue px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-50 transition-all transform hover:scale-105 shadow-2xl flex items-center space-x-2">
+                        <span>Try Demo</span>
+                        <svg class="w-5 h-5 group-hover:translate-x-1 transition-transform" fill="none"
+                            stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                        </svg>
+                    </a>
+                    <a href="how-it-works.html"
+                        class="group glass-effect text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-white/20 transition-all flex items-center space-x-2">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M14.828 14.828a4 4 0 01-5.656 0M9 10h1m4 0h1m-6 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z">
+                            </path>
+                        </svg>
+                        <span>Learn How</span>
+                    </a>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                    <div class="glass-effect p-6 rounded-2xl text-center animate-slide-up">
+                        <div class="text-4xl font-bold text-white mb-2">95%+</div>
+                        <div class="text-blue-200 font-medium">Accuracy Rate</div>
+                    </div>
+                    <div class="glass-effect p-6 rounded-2xl text-center animate-slide-up"
+                        style="animation-delay: 0.2s;">
+                        <div class="text-4xl font-bold text-white mb-2">&lt;2s</div>
+                        <div class="text-blue-200 font-medium">Analysis Time</div>
+                    </div>
+                    <div class="glass-effect p-6 rounded-2xl text-center animate-slide-up"
+                        style="animation-delay: 0.4s;">
+                        <div class="text-4xl font-bold text-white mb-2">50K+</div>
+                        <div class="text-blue-200 font-medium">Images Analyzed</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-24 bg-white relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-20">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+                    Why Choose <span class="text-gradient">SkinSafe AI?</span>
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
+                    Our cutting-edge AI technology transforms skin cancer detection with unprecedented
+                    accuracy, speed, and transparency for healthcare professionals worldwide.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Feature 1 -->
+                <div
+                    class="card-hover bg-gradient-to-br from-blue-50 to-indigo-50 p-8 rounded-2xl border border-blue-100">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-medical-blue to-blue-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Lightning Fast Analysis</h3>
+                    <p class="text-gray-600 leading-relaxed mb-6">
+                        Get comprehensive diagnostic results in under 2 seconds with our optimized
+                        neural networks, enabling rapid clinical decision-making.
+                    </p>
+                    <div class="flex items-center text-medical-blue font-semibold">
+                        <span>Learn more</span>
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Feature 2 -->
+                <div
+                    class="card-hover bg-gradient-to-br from-green-50 to-emerald-50 p-8 rounded-2xl border border-green-100">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-medical-green to-emerald-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Clinical-Grade Accuracy</h3>
+                    <p class="text-gray-600 leading-relaxed mb-6">
+                        Achieve 95%+ diagnostic accuracy with our ensemble of state-of-the-art
+                        convolutional neural networks trained on diverse clinical datasets.
+                    </p>
+                    <div class="flex items-center text-medical-green font-semibold">
+                        <span>View results</span>
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+
+                <!-- Feature 3 -->
+                <div
+                    class="card-hover bg-gradient-to-br from-orange-50 to-amber-50 p-8 rounded-2xl border border-orange-100">
+                    <div
+                        class="w-16 h-16 bg-gradient-to-br from-accent-orange to-orange-600 rounded-2xl flex items-center justify-center mb-6 shadow-lg">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z">
+                            </path>
+                        </svg>
+                    </div>
+                    <h3 class="text-2xl font-bold text-gray-900 mb-4">Transparent & Explainable</h3>
+                    <p class="text-gray-600 leading-relaxed mb-6">
+                        Build trust with visual explanations using Grad-CAM and LIME techniques,
+                        showing exactly how our AI makes diagnostic decisions.
+                    </p>
+                    <div class="flex items-center text-accent-orange font-semibold">
+                        <span>See explanations</span>
+                        <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                            </path>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo-section" class="py-24 bg-gradient-to-br from-gray-50 to-blue-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16">
+                <h2 class="text-4xl md:text-5xl font-bold text-gray-900 mb-6">
+                    Experience AI Diagnosis
+                </h2>
+                <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+                    Upload a dermoscopic image and witness the power of artificial intelligence
+                    in medical diagnosis with real-time analysis and explanations.
+                </p>
+            </div>
+
+            <div class="bg-white rounded-3xl shadow-2xl p-8 lg:p-12">
+                <div class="grid lg:grid-cols-2 gap-12 items-center">
+                    <div>
+                        <h3 class="text-2xl font-bold text-gray-900 mb-6">Upload & Analyze</h3>
+                        <div class="border-2 border-dashed border-gray-300 rounded-2xl p-12 text-center hover:border-medical-blue transition-colors cursor-pointer group"
+                            onclick="window.location.href='{{ url_for('Upload') }}'">
+                            <div
+                                class="w-16 h-16 bg-gray-100 group-hover:bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4 transition-colors">
+                                <svg class="w-8 h-8 text-gray-400 group-hover:text-medical-blue transition-colors"
+                                    fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12">
+                                    </path>
+                                </svg>
+                            </div>
+                            <p class="text-lg font-semibold text-gray-900 mb-2">Click to Upload Image</p>
+                            <p class="text-gray-500">Drag & drop your dermoscopic image here</p>
+                        </div>
+
+                        <div class="mt-8">
+                            <a href="{{ url_for('Upload') }}"
+                                class="w-full bg-gradient-to-r from-medical-blue to-blue-600 text-white px-8 py-4 rounded-xl font-bold text-lg hover:from-blue-800 hover:to-blue-700 transition-all transform hover:scale-105 shadow-lg flex items-center justify-center space-x-2">
+                                <span>Start Analysis</span>
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 7l5 5m0 0l-5 5m5-5H6"></path>
+                                </svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="bg-gradient-to-r from-blue-50 to-indigo-50 p-6 rounded-2xl border border-blue-100">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-8 h-8 bg-medical-blue rounded-lg flex items-center justify-center">
+                                    <span class="text-white text-sm font-bold">1</span>
+                                </div>
+                                <h4 class="font-semibold text-gray-900">Upload Image</h4>
+                            </div>
+                            <p class="text-gray-600 text-sm">Upload high-quality dermoscopic images in PNG, JPG, or JPEG
+                                format</p>
+                        </div>
+
+                        <div
+                            class="bg-gradient-to-r from-green-50 to-emerald-50 p-6 rounded-2xl border border-green-100">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-8 h-8 bg-medical-green rounded-lg flex items-center justify-center">
+                                    <span class="text-white text-sm font-bold">2</span>
+                                </div>
+                                <h4 class="font-semibold text-gray-900">AI Analysis</h4>
+                            </div>
+                            <p class="text-gray-600 text-sm">Our neural networks analyze the image for signs of
+                                malignancy in seconds</p>
+                        </div>
+
+                        <div
+                            class="bg-gradient-to-r from-orange-50 to-amber-50 p-6 rounded-2xl border border-orange-100">
+                            <div class="flex items-center space-x-3 mb-3">
+                                <div class="w-8 h-8 bg-accent-orange rounded-lg flex items-center justify-center">
+                                    <span class="text-white text-sm font-bold">3</span>
+                                </div>
+                                <h4 class="font-semibold text-gray-900">Get Results</h4>
+                            </div>
+                            <p class="text-gray-600 text-sm">Receive detailed diagnostic insights with confidence scores
+                                and explanations</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="py-24 bg-gradient-to-r from-medical-blue via-blue-600 to-indigo-600 relative overflow-hidden">
+        <div class="absolute inset-0 bg-black/10"></div>
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative">
+            <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                Ready to Transform Healthcare?
+            </h2>
+            <p class="text-xl text-blue-100 mb-10 leading-relaxed">
+                Join thousands of healthcare professionals already using MedAI to improve
+                diagnostic accuracy and patient outcomes worldwide.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                <a href="{{ url_for('Upload') }}"
+                    class="bg-white text-medical-blue px-8 py-4 rounded-xl font-bold text-lg hover:bg-blue-50 transition-all transform hover:scale-105 shadow-2xl">
+                    Start Free Trial
+                </a>
+                <a href="contact.html"
+                    class="glass-effect text-white px-8 py-4 rounded-xl font-semibold text-lg hover:bg-white/20 transition-all border border-white/30">
+                    Contact Sales
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div>
+                    <div class="flex items-center space-x-3 mb-6">
+                        <div
+                            class="w-10 h-10 bg-gradient-to-br from-medical-blue to-blue-600 rounded-xl flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z">
+                                </path>
+                            </svg>
+                        </div>
+                        <span class="text-2xl font-bold">MedAI</span>
+                    </div>
+                    <p class="text-gray-400 leading-relaxed">
+                        Revolutionizing medical diagnosis through artificial intelligence,
+                        making advanced healthcare technology accessible worldwide.
+                    </p>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Platform</h3>
+                    <ul class="space-y-3 text-gray-400">
+                        <li><a href="{{ url_for('Upload') }}" class="hover:text-white transition-colors">Upload &
+                                Analyze</a></li>
+                        <li><a href="how-it-works.html" class="hover:text-white transition-colors">How It Works</a></li>
+                        <li><a href="explainability.html" class="hover:text-white transition-colors">AI
+                                Explainability</a></li>
+                        <li><a href="about.html" class="hover:text-white transition-colors">About Project</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Resources</h3>
+                    <ul class="space-y-3 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Documentation</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">API Reference</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Research Papers</a></li>
+                        <li><a href="contact.html" class="hover:text-white transition-colors">Support</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h3 class="font-bold text-lg mb-4">Connect</h3>
+                    <ul class="space-y-3 text-gray-400 mb-6">
+                        <li>support@medai.com</li>
+                        <li>+1 (555) 123-4567</li>
+                        <li>San Francisco, CA</li>
+                    </ul>
+                    <div class="flex space-x-4">
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-gray-700 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M24 4.557c-.883.392-1.832.656-2.828.775 1.017-.609 1.798-1.574 2.165-2.724-.951.564-2.005.974-3.127 1.195-.897-.957-2.178-1.555-3.594-1.555-3.179 0-5.515 2.966-4.797 6.045-4.091-.205-7.719-2.165-10.148-5.144-1.29 2.213-.669 5.108 1.523 6.574-.806-.026-1.566-.247-2.229-.616-.054 2.281 1.581 4.415 3.949 4.89-.693.188-1.452.232-2.224.084.626 1.956 2.444 3.379 4.6 3.419-2.07 1.623-4.678 2.348-7.29 2.04 2.179 1.397 4.768 2.212 7.548 2.212 9.142 0 14.307-7.721 13.995-14.646.962-.695 1.797-1.562 2.457-2.549z" />
+                            </svg>
+                        </a>
+                        <a href="#"
+                            class="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-gray-700 transition-colors">
+                            <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                                <path
+                                    d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+                            </svg>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="border-t border-gray-800 pt-8 text-center text-gray-400">
+                <p>&copy; 2024 MedAI. All rights reserved. Advancing healthcare through artificial intelligence.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="chatbot.js"></script>
+    <script>
+        // Mobile menu toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function () {
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // Smooth scrolling for internal links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Navbar scroll effect
+        window.addEventListener('scroll', function () {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 100) {
+                navbar.classList.add('shadow-lg');
+                navbar.classList.remove('shadow-sm');
+            } else {
+                navbar.classList.remove('shadow-lg');
+                navbar.classList.add('shadow-sm');
+            }
+        });
+
+        // Intersection Observer for animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe elements for animation
+        document.querySelectorAll('.card-hover').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+
+</html>
